@@ -24,6 +24,7 @@ export function configFrom(env, defaults = {}) {
   };
 }
 
+export const BUILD = 4;   // bump on each release, to see which code a running tank has
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const json = (code, obj) => new Response(JSON.stringify(obj), { status: code, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const cleanId = (s) => String(s || '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 200);
@@ -49,7 +50,7 @@ export class TankHost {
 
   snapshot() {
     const c = this.cfg;
-    return { ...publicState(this.tank), nextWakeAt: this.nextWakeAt, tick: c.tick, brain: c.brain, payment: c.payment, freeSpawn: c.payment === 'free', price: c.priceCents, currency: c.currency };
+    return { ...publicState(this.tank), build: BUILD, nextWakeAt: this.nextWakeAt, tick: c.tick, brain: c.brain, payment: c.payment, freeSpawn: c.payment === 'free', price: c.priceCents, currency: c.currency };
   }
 
   async wake() {
