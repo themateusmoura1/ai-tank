@@ -1,0 +1,18 @@
+{
+  "name": "ai-tank",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An aquarium of AI fish. Each fish is a Claude model that has to find food to stay alive.",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "sim": "node sim.js",
+    "test:webhook": "node test-webhook.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "*"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
+  }
+}
