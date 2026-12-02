@@ -111,7 +111,7 @@ export class TankHost {
     }
     if (p === '/api/checkout' && req.method === 'POST') {
       if (c.payment === 'free') return json(400, { error: 'spawning is free here' });
-      if (c.payment === 'closed') return json(503, { error: 'new fish are not on sale yet' });
+      if (c.payment === 'closed') return json(503, { error: 'new creatures are not on sale yet' });
       if (alive(t).length >= RULES.maxFish) return json(409, { error: 'the tank is full right now' });
       if (c.payment === 'mock') return json(200, { url: `/mock-pay?session=mock_${hex(10)}` });
       try {

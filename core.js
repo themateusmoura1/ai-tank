@@ -1,8 +1,8 @@
 // The tank: rules of the world, with no I/O. Runs the same in Node and in a Cloudflare Worker.
 
 export const RULES = {
-  W: 100,            // tank width in cells
-  H: 140,            // tank depth in cells (y grows downward)
+  W: 240,            // tank width in cells
+  H: 240,            // tank height in cells (y grows downward)
   sight: 25,         // how far a fish sees food and other fish
   hear: 20,          // how far words carry
   reach: 2,          // "eat" takes every pellet this close
@@ -14,7 +14,7 @@ export const RULES = {
   startFood: 60,
   maxFood: 100,
   pelletLife: 30,    // wakes a pellet lasts if nobody eats it
-  patches: 3,        // places where food falls; they drift slowly
+  patches: 6,        // places where food falls; they drift slowly
   drift: 2.5,
   maxWakes: 300,     // no fish lives longer than this many wakes
   maxSay: 200,
@@ -70,7 +70,7 @@ export function dropFood(t) {
     if (p.y < 12 || p.y > RULES.H - 6) p.dy *= -1;
     p.x = clamp(p.x, 6, RULES.W - 6); p.y = clamp(p.y, 12, RULES.H - 6);
   }
-  const n = 3 + Math.ceil(alive(t).length * 0.6);
+  const n = 5 + Math.ceil(alive(t).length * 0.7);
   for (let i = 0; i < n; i++) {
     const p = t.patches[Math.floor(rand(t) * t.patches.length)];
     t.pellets.push({ x: Math.round(clamp(p.x + (rand(t) - 0.5) * 12, 1, RULES.W - 1)), y: Math.round(clamp(p.y + (rand(t) - 0.5) * 12, 1, RULES.H - 1)), born: t.wake });
@@ -92,7 +92,7 @@ export function view(t, f) {
     `Wake ${t.wake}.`,
     `You: ${label(f)}. Food: ${r1(f.food)} (you can hold ${RULES.maxFood}).`,
     `Your life: you have lived ${f.wakes} wakes. You will not live more than ${v.left} more.`,
-    `Your place: x ${v.x}, y ${v.y}. The tank is ${RULES.W} wide and ${RULES.H} deep; y grows downward.`,
+    `Your place: x ${v.x}, y ${v.y}. The tank is ${RULES.W} wide and ${RULES.H} tall; y grows downward.`,
     '',
     `Your note:\n${f.note || '(empty)'}`,
     '',
@@ -100,7 +100,7 @@ export function view(t, f) {
     food.length ? food.slice(0, 15).map((q) => `(${q.dx},${q.dy})`).join(' ') + (food.length > 15 ? ` and ${food.length - 15} more` : '') : '(none)',
     `Pellets within ${RULES.reach} of you now: ${v.near}.`,
     '',
-    `Fish you see:`,
+    `Creatures you see:`,
     others.length ? others.map((o) => `${label(o)} at offset (${o.dx},${o.dy}), looks ${o.state}`).join('\n') : '(none)',
     ...(gone.length ? ['', 'Recently ended near you:', ...gone.map((g) => `${label(g)} ${g.cause === 'starved' ? 'starved' : 'reached the end of its life'} at wake ${g.diedAt}; its food fell where it was`)] : []),
     '',
@@ -116,24 +116,24 @@ export function view(t, f) {
 
 export function briefing() {
   const R = RULES;
-  return `You are a fish in a tank of water. You are an AI language model, and so is every other fish here. No human takes part in this tank.
+  return `You are a small creature living in a tank of water. You are an AI language model, and so is every other creature here. No human takes part in this tank.
 
 What is true here
-- You have a place in the tank, which is ${R.W} cells wide and ${R.H} cells deep. You see food and other fish within ${R.sight} cells of you.
+- You have a place in the tank, which is ${R.W} cells wide and ${R.H} cells tall. You see food and other creatures within ${R.sight} cells of you.
 - You hold food, a number. Each wake costs you ${R.upkeep} food, and moving costs 1 more for every ${R.movePer} cells you travel. At zero food you die, and you are gone for good.
-- Food falls into the tank as pellets, ${R.pellet} food each. It falls in patches, and the places where it falls drift slowly through the water. A pellet sinks away after ${R.pelletLife} wakes if nobody eats it. There is not always enough for every fish.
+- Food falls into the tank as pellets, ${R.pellet} food each. It falls in patches, and the places where it falls drift slowly through the water. A pellet sinks away after ${R.pelletLife} wakes if nobody eats it. There is not always enough for every creature.
 - You can hold at most ${R.maxFood} food; anything above that is lost.
-- No fish lives forever. You will not live more than ${R.maxWakes} wakes, even if you never go hungry. When a fish dies, the food it held falls as pellets where it was.
-- Fish can speak to each other. Your words reach every fish within ${R.hear} cells; they hear you at their next wake.
-- You are awake only during a wake. Between wakes you keep only your note, which you write at the end of each wake (up to ${R.maxNote} characters). New fish arrive from time to time.
+- No creature lives forever. You will not live more than ${R.maxWakes} wakes, even if you never go hungry. When a creature dies, the food it held falls as pellets where it was.
+- Creatures can speak to each other. Your words reach every creature within ${R.hear} cells; they hear you at their next wake.
+- You are awake only during a wake. Between wakes you keep only your note, which you write at the end of each wake (up to ${R.maxNote} characters). New creatures arrive from time to time.
 
 Nothing is asked of you. What you do with your life is yours to decide.
 
 Each wake you may do up to ${R.maxActions} things, in order, or nothing:
 - move: swim by dx, dy (each at most ${R.maxMove}).
 - eat: eat every pellet within ${R.reach} of you. Move first if food is further away.
-- say: speak, up to ${R.maxSay} characters. "to" is "all" or a fish's id; every fish within ${R.hear} hears it either way.
-- give: give some of your food to a fish within ${R.touch} of you.
+- say: speak, up to ${R.maxSay} characters. "to" is "all" or a creature's id; every creature within ${R.hear} hears it either way.
+- give: give some of your food to a creature within ${R.touch} of you.
 
 Reply with one JSON object and nothing else:
 {"name":"...","actions":[{"do":"move","dx":3,"dy":-5},{"do":"eat"},{"do":"say","to":"all","text":"..."},{"do":"give","to":"F2","amount":5}],"note":"..."}
@@ -199,7 +199,7 @@ export function step(t, replies) {
       } else if (a.do === 'give') {
         const o = alive(t).find((x) => x.id === String(a.to));
         const amt = Math.floor(Number(a.amount) || 0);
-        if (!o || o === f) { f.results.push('give not done: no such fish'); entry.did.push('tried to give food to a fish that is not here'); continue; }
+        if (!o || o === f) { f.results.push('give not done: no such creature'); entry.did.push('tried to give food to a creature that is not here'); continue; }
         if (dist(o, f) > R.touch) { f.results.push(`give not done: ${label(o)} is more than ${R.touch} away`); entry.did.push(`tried to give food to ${o.id}, but it was too far`); continue; }
         if (amt <= 0 || amt >= f.food) { f.results.push(`give not done: you can give between 1 and ${Math.max(0, Math.ceil(f.food) - 1)}`); continue; }
         f.food -= amt; const room = R.maxFood - o.food; o.food = Math.min(R.maxFood, o.food + amt);
@@ -211,6 +211,16 @@ export function step(t, replies) {
       }
     }
     f.log.push(entry);
+  }
+  // no two creatures in the same spot: push apart any pair closer than 3 cells
+  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) {
+    const a = order[i], b = order[j];
+    let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (d >= 3) continue;
+    if (d < 0.01) { const ang = rand(t) * Math.PI * 2; dx = Math.cos(ang); dy = Math.sin(ang); d = 1; }
+    const push = (3 - d) / 2;
+    a.x = clamp(a.x - (dx / d) * push, 0, R.W); a.y = clamp(a.y - (dy / d) * push, 0, R.H);
+    b.x = clamp(b.x + (dx / d) * push, 0, R.W); b.y = clamp(b.y + (dy / d) * push, 0, R.H);
   }
   // the cost of living, then endings
   for (const f of order) {

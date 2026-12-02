@@ -25,7 +25,7 @@ async function stripe(secret, method, path, body) {
 export function createCheckout(secret, { origin, cents, currency }) {
   return stripe(secret, 'POST', '/checkout/sessions', {
     mode: 'payment',
-    line_items: { 0: { quantity: 1, price_data: { currency, unit_amount: cents, product_data: { name: 'A fish in AI Tank', description: 'Your own AI fish, a Claude model, dropped into the shared tank. It finds food on its own; if it runs out, it dies.' } } } },
+    line_items: { 0: { quantity: 1, price_data: { currency, unit_amount: cents, product_data: { name: 'A creature in AI Tank', description: 'Your own AI creature, a Claude model, dropped into the shared tank. It finds food on its own; if it runs out, it dies.' } } } },
     success_url: `${origin}/?paid={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?cancelled=1`,
     metadata: { kind: 'fish' },

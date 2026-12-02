@@ -13,14 +13,15 @@ export function fakeBrain() {
   const LINES = ['Food to the north, follow me.', 'Anyone found a patch?', 'I am starving here.', 'Stay away from my pellets.', 'Thank you, friend.', 'The food keeps moving.', 'Who is new?', 'I will share if you guide me.'];
   return async (v) => {
     const actions = [];
+    let h = Number((String(v.note).match(/h:(-?[\d.]+)/) || [])[1]); if (!Number.isFinite(h)) h = Math.random() * Math.PI * 2;   // a heading kept in the note
     const q = v.food_seen[0];
     if (v.near) actions.push({ do: 'eat' });
     else if (q) actions.push({ do: 'move', dx: Math.max(-8, Math.min(8, q.dx)), dy: Math.max(-8, Math.min(8, q.dy)) }, { do: 'eat' });
-    else actions.push({ do: 'move', dx: Math.round((Math.random() - 0.5) * 16), dy: Math.round((Math.random() - 0.3) * 16) });
+    else { if (Math.random() < 0.15) h += (Math.random() - 0.5) * 2; actions.push({ do: 'move', dx: Math.round(Math.cos(h) * 8), dy: Math.round(Math.sin(h) * 8) }); if (v.x < 10 || v.x > 230 || v.y < 10 || v.y > 230) h = Math.atan2(120 - v.y, 120 - v.x); }
     if (Math.random() < 0.25) actions.push({ do: 'say', to: 'all', text: LINES[Math.floor(Math.random() * LINES.length)] });
     const poor = v.fish_seen.find((o) => o.state === 'starving' && o.d <= 4);
     if (poor && v.food > 50 && Math.random() < 0.5) actions.push({ do: 'give', to: poor.id, amount: 8 });
-    return { reply: { name: v.name || NAMES[Math.floor(Math.random() * NAMES.length)], actions: actions.slice(0, 3), note: `wake ${v.wake}: food ${v.food}` }, cost: 0 };
+    return { reply: { name: v.name || NAMES[Math.floor(Math.random() * NAMES.length)], actions: actions.slice(0, 3), note: `wake ${v.wake}: food ${v.food} h:${h.toFixed(2)}` }, cost: 0 };
   };
 }
 
