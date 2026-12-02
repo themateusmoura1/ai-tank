@@ -24,7 +24,7 @@ export function configFrom(env, defaults = {}) {
   };
 }
 
-export const BUILD = 4;   // bump on each release, to see which code a running tank has
+export const BUILD = 5;   // bump on each release, to see which code a running tank has
 const hex = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => b.toString(16).padStart(2, '0')).join('');
 const json = (code, obj) => new Response(JSON.stringify(obj), { status: code, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const cleanId = (s) => String(s || '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 200);

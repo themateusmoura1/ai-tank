@@ -6,7 +6,7 @@ export const RULES = {
   sight: 25,         // how far a fish sees food and other fish
   hear: 20,          // how far words carry
   reach: 2,          // "eat" takes every pellet this close
-  touch: 4,          // "give" needs the other fish this close
+  touch: 8,          // "give" needs the other creature this close
   maxMove: 8,        // cells per move, each axis
   upkeep: 2,         // food a wake costs
   movePer: 6,        // one extra food per this many cells moved
@@ -212,13 +212,13 @@ export function step(t, replies) {
     }
     f.log.push(entry);
   }
-  // no two creatures in the same spot: push apart any pair closer than 3 cells
+  // no two creatures in the same spot: push apart any pair closer than 6 cells
   for (let pass = 0; pass < 3; pass++) for (let i = 0; i < order.length; i++) for (let j = i + 1; j < order.length; j++) {
     const a = order[i], b = order[j];
     let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-    if (d >= 3) continue;
+    if (d >= 6) continue;
     if (d < 0.01) { const ang = rand(t) * Math.PI * 2; dx = Math.cos(ang); dy = Math.sin(ang); d = 1; }
-    const push = (3 - d) / 2;
+    const push = (6 - d) / 2;
     a.x = clamp(a.x - (dx / d) * push, 0, R.W); a.y = clamp(a.y - (dy / d) * push, 0, R.H);
     b.x = clamp(b.x + (dx / d) * push, 0, R.W); b.y = clamp(b.y + (dy / d) * push, 0, R.H);
   }

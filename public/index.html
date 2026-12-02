@@ -237,7 +237,7 @@
     if (cam.gx != null && !drag.on) { cam.x += (cam.gx - cam.x) * Math.min(1, dt * 4); cam.y += (cam.gy - cam.y) * Math.min(1, dt * 4); if (!cam.follow && Math.hypot(cam.gx - cam.x, cam.gy - cam.y) < 0.2) cam.gx = cam.gy = null; }
     cam.z += (cam.tz - cam.z) * Math.min(1, dt * 6);
     const mx = innerWidth / 2 / cam.z, my = innerHeight / 2 / cam.z;
-    cam.x = clamp(cam.x, -mx * 0.5, W + mx * 0.5); cam.y = clamp(cam.y, -my * 0.5, H + my * 0.5);
+    cam.x = clamp(cam.x, Math.min(W / 2, mx * 0.75), Math.max(W / 2, W - mx * 0.75)); cam.y = clamp(cam.y, Math.min(H / 2, my * 0.6), Math.max(H / 2, H - my * 0.6));
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#01131b'; ctx.fillRect(0, 0, innerWidth, innerHeight);
@@ -292,12 +292,13 @@
     // never drawn on top of each other
     for (let i = 0; i < S.fish.length; i++) for (let j = i + 1; j < S.fish.length; j++) {
       const a = disp.get(S.fish[i].id), b = disp.get(S.fish[j].id); let dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy);
-      const need = Math.max(4.2, 34 / cam.z);
+      const need = Math.max(6, 52 / cam.z);
       if (dd >= need) continue;
       if (dd < 0.01) { dx = Math.cos(i * 2.4); dy = Math.sin(i * 2.4); dd = 1; }
       const push = (need - dd) / 2 * Math.min(1, dt * 8);
       a.x -= dx / dd * push; a.y -= dy / dd * push; b.x += dx / dd * push; b.y += dy / dd * push;
     }
+    for (const d of disp.values()) { d.x = clamp(d.x, 2, W - 2); d.y = clamp(d.y, 2, H - 2); }   // stay inside the glass
     const spoke = [];
     for (const f of S.fish) {
       const d = disp.get(f.id), sp = Math.hypot(d.vx, d.vy);

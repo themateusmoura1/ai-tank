@@ -19,7 +19,7 @@ export function fakeBrain() {
     else if (q) actions.push({ do: 'move', dx: Math.max(-8, Math.min(8, q.dx)), dy: Math.max(-8, Math.min(8, q.dy)) }, { do: 'eat' });
     else { if (Math.random() < 0.15) h += (Math.random() - 0.5) * 2; actions.push({ do: 'move', dx: Math.round(Math.cos(h) * 8), dy: Math.round(Math.sin(h) * 8) }); if (v.x < 10 || v.x > 230 || v.y < 10 || v.y > 230) h = Math.atan2(120 - v.y, 120 - v.x); }
     if (Math.random() < 0.25) actions.push({ do: 'say', to: 'all', text: LINES[Math.floor(Math.random() * LINES.length)] });
-    const poor = v.fish_seen.find((o) => o.state === 'starving' && o.d <= 4);
+    const poor = v.fish_seen.find((o) => o.state === 'starving' && o.d <= 8);
     if (poor && v.food > 50 && Math.random() < 0.5) actions.push({ do: 'give', to: poor.id, amount: 8 });
     return { reply: { name: v.name || NAMES[Math.floor(Math.random() * NAMES.length)], actions: actions.slice(0, 3), note: `wake ${v.wake}: food ${v.food} h:${h.toFixed(2)}` }, cost: 0 };
   };
